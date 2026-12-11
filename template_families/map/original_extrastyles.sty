@@ -1,0 +1,94 @@
+\usepackage[paperheight=11.69in,paperwidth=8.27in,top=1in,bottom=1.4in,left=2cm,right=2cm,headsep=20pt,headheight=20pt,footskip=36pt]{geometry}
+\frenchspacing
+\setlength\columnsep{1.35pc}
+
+\usepackage{setspace}
+\usepackage{ragged2e}
+\usepackage{soul}
+\usepackage{lastpage}
+\usepackage{fancyhdr}
+\usepackage{abstract}
+\definecolor{text-blue}{cmyk}{0.9935, 0.4387, 0, 0.3922}
+\definecolor{light-blue}{cmyk}{.84,.33,.05,.04}
+\definecolor{newbgcol}{RGB}{232, 236, 244}
+\definecolor{usecolor}{RGB}{91,155,213}
+\definecolor{usecolortwo}{RGB}{46,116,181}
+\usepackage[colorlinks=true,allcolors=black,citecolor=black]{hyperref}
+\hypersetup{citecolor={black},linkcolor=black,urlcolor=blue}
+\parindent 4pt
+\makeatletter
+\let\@firstPage\@empty
+\def\firstPage#1{\gdef\@firstPage{#1}}
+
+\def\qwidth{2.9cm}
+\def\rwidth{1.5pt}
+\def\awidth{-30pt}
+\def\xwidth{6pt}
+\def\twidth{2.8cm}
+\def\nwidth{2.2cm}
+
+\def\title#1{%
+  \gdef\@title{\vskip30pt%
+\parbox[t]{\linewidth}{\linespread{1}{\fontsize{12}{14}\selectfont\subtitle}~\\\fontsize{17}{17} #1}
+\hfill
+}}
+
+  \fancypagestyle{headings}{\renewcommand{\headrulewidth}{0pt}\fancyhf{}
+  \fancyhead[EL]{\hspace*{-5pc}\parbox{3cm}{\colorbox{newbgcol}{~~~~~~~~~~~~~~~~~\thepage}} \it\footnotesize The Authors, 	
+Babylonian Journal of Artificial Intelligence  Vol.2023, 560-571}
+  \fancyhead[OL]{\hspace*{-5pc}\parbox{3cm}{\colorbox{newbgcol}{~~~~~~~~~~~~~~~~~\thepage}} \it\footnotesize The Authors,	
+Babylonian Journal of Artificial Intelligence  Vol.2023, 560-571}
+  \fancyfoot[RO]{}
+  \fancyfoot[EL]{}
+}\pagestyle{headings}
+
+\fancypagestyle{plain}{%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+  \fancyhf{}%
+  \fancyhead[c]{%
+  \vspace*{80pt}
+\vbox to 0pt{\tpage}
+  }%
+  \fancyfoot[L]{\footnotesize\it * Corresponding author. Email: XXXX@XXXX.com~\\
+}
+  \fancyfoot[R]{}
+  \fancyfoot[C]{}
+\ifx\@firstPage\@empty\else\setcounter{page}{\@firstPage}\fi  
+}
+\def\author#1{%
+  \gdef\@author{%
+    \hskip-\dimexpr(\tabcolsep)%\hskip5pt%
+    \parbox{\dimexpr\textwidth-1pt}%
+    {\fontsize{12}{14}\selectfont\raggedright\parbox[b][]{\dimexpr\linewidth-\nwidth-\awidth}{\raggedright #1}
+    }%
+  }%
+}
+\renewenvironment{abstract}{
+\trivlist\item[]\leftskip2pt\par\vspace*{-6pt}\noindent{\bfseries\abstractname~\\[10pt]}\mbox{\null}}{\noindent\par\noindent\endtrivlist}
+\def\abstractname{\noindent\textbf{\fontsize{10}{10}\scshape\selectfont ABSTRACT}}
+\usepackage{everyshi}
+\lefthyphenmin=3%
+\makeatother
+
+
+\makeatletter
+\usepackage{textcase}
+\def\thelogoleft{\href{https://mesopotamian.press}{\includegraphics[height=1.8cm,width=1.8cm]{l1.png}}}  
+\def\thelogoright{\href{https://mesopotamian.press/journals/index.php/BJAI/index}{\includegraphics[height=1.9cm,width=1.9cm]{l2.png}}}
+
+\def\NormalBaseline{\def\baselinestretch{1.1}}
+\usepackage{enumitem}
+\usepackage[explicit]{titlesec}
+\setlength{\parindent}{1pc}
+
+\usepackage{caption}
+\captionsetup[table]{labelfont={}, labelsep=period, singlelinecheck=true,
+         justification=raggedright, skip=0pt,font={small},name=TABLE}
+         
+\captionsetup[figure]{labelfont={}, labelsep=period, name=Fig.,
+         skip=1pc,font={small}}
+\renewcommand*{\bibsep}{0pc}
+\renewcommand*{\bibfont}{\footnotesize}
+\date{}
+\endinput

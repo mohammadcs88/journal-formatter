@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Check: {{ job.title or job.source }}{% endblock %}
+{% block content %}
+<div class="row">
+  <div>
+    <h1>Check the extracted paper</h1>
+    <p class="sub">From <b>{{ job.source }}</b> ({{ paper.source_type|upper }}). Fix anything that was read wrongly, fill the production fields, then build.</p>
+  </div>
+  <div class="spacer"></div>
+  {% if result %}<a class="btn secondary" href="{{ url_for('result', jid=job.id) }}">Last result</a>{% endif %}
+</div>
+
+{% if paper.warnings or extra_warnings %}
+<div class="warnbox"><b>Please check</b>
+  <ul style="margin:6px 0 0 0;padding-left:20px">
+    {% for w in paper.warnings + extra_warnings %}<li>{{ w }}</li>{% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<form method="post" data-busy="Building PDF, LaTeX and Word… (usually 5–30 seconds)">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+
+<div class="card">
+  <h2>Journal and production details</h2>
+  <div class="grid3">
+    <div><label>Journal template</label>
+      <select name="template">{% for t in templates %}<option value="{{ t.id }}" {{ 'selected' if t.id == template.id }}>{{ t.name }}</option>{% endfor %}</select></div>
+    {% for k, v in prod.items() if k in template.fields %}
+    <div><label>{{ k|replace('_', ' ') }}</label>
+      <input type="text" name="prod_{{ k }}" value="{{ v }}" placeholder="{{ hints.get(k, '') }}"></div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card">
+  <h2>Title</h2>
+  <label>Title (LaTeX allowed, e.g. \textit{…})</label>
+  <textarea name="title" rows="2">{{ paper.title }}</textarea>
+  <label>Short / running title (optional)</label>
+  <input type="text" name="short_title" value="{{ paper.short_title }}">
+</div>
+
+<div class="card">
+  <h2>Authors</h2>
+  <table id="authors">
+    <tr><th style="width:30%">Name</th><th style="width:12%">Affiliation no.</th><th>E-mail</th><th style="width:17%">ORCID</th><th>Corresp.</th><th></th></tr>
+    {% for a in paper.authors %}
+    <tr>
+      <td><input type="text" name="a_name" value="{{ a.name }}"></td>
+      <td><input type="text" name="a_affs" value="{{ a.affiliations|join(',') }}" placeholder="1,2"></td>
+      <td><input type="text" name="a_email" value="{{ a.email }}"></td>
+      <td><input type="text" name="a_orcid" value="{{ a.orcid }}" placeholder="0000-0000-0000-0000"></td>
+      <td style="text-align:center"><input type="checkbox" class="corr" name="a_corr" value="{{ loop.index0 }}" {{ 'checked' if a.corresponding }}></td>
+      <td class="row" style="flex-wrap:nowrap"><button type="button" class="btn small secondary" onclick="moveRow(this,-1)">↑</button><button type="button" class="btn small secondary" onclick="moveRow(this,1)">↓</button><button type="button" class="btn small danger" onclick="delRow(this)">✕</button></td>
+    </tr>
+    {% endfor %}
+  </table>
+  <p><button type="button" class="btn small secondary" onclick="addAuthor()">+ Add author</button></p>
+
+  <h2 style="margin-top:18px">Affiliations</h2>
+  <ol id="affs" style="padding-left:22px;margin:0">
+    {% for f in paper.affiliations %}
+    <li style="margin-bottom:6px"><div class="row" style="flex-wrap:nowrap"><input type="text" name="affiliation" value="{{ f }}"><button type="button" class="btn small danger" onclick="this.closest('li').remove()">✕</button></div></li>
+    {% endfor %}
+  </ol>
+  <p><button type="button" class="btn small secondary" onclick="addAff()">+ Add affiliation</button></p>
+</div>
+
+<div class="card">
+  <h2>Abstract and keywords</h2>
+  <label>Abstract</label>
+  <textarea name="abstract" rows="7">{{ paper.abstract }}</textarea>
+  <label>Keywords (separate with ;)</label>
+  <input type="text" name="keywords" value="{{ paper.keywords|join('; ') }}">
+</div>
+
+<div class="card">
+  <h2>Declarations (back matter)</h2>
+  <div id="bm">
+  {% for b in paper.back_matter %}
+    <div class="bmrow" style="margin-bottom:12px">
+      <div class="row" style="flex-wrap:nowrap">
+        <select name="bm_key" style="max-width:240px" onchange="this.nextElementSibling.value=this.options[this.selectedIndex].dataset.title||this.nextElementSibling.value">
+          {% for key, title, _ in kinds %}<option value="{{ key }}" data-title="{{ title }}" {{ 'selected' if key == b.key }}>{{ title }}</option>{% endfor %}
+          <option value="other" {{ 'selected' if b.key == 'other' }}>Other</option>
+        </select>
+        <input type="text" name="bm_title" value="{{ b.title }}">
+        <button type="button" class="btn small danger" onclick="this.closest('.bmrow').remove()">✕</button>
+      </div>
+      <textarea name="bm_content" rows="2" style="margin-top:6px">{{ b.content }}</textarea>
+    </div>
+  {% endfor %}
+  </div>
+  <button type="button" class="btn small secondary" onclick="addBM()">+ Add statement</button>
+</div>
+
+<div class="card">
+  <h2>References</h2>
+  {% if paper.bib_files %}
+    <p class="muted">References come from <b>{{ paper.bib_files|join(', ') }}</b> and are formatted with the journal's BibTeX style ({{ template.bibliography_style }}).</p>
+  {% else %}
+    <p class="small muted">One reference per paragraph, each starting with its key in brackets. In-text citations use these keys, so keep them; reordering here changes the numbering.</p>
+    <textarea name="references" class="code" rows="12">{{ refs_text }}</textarea>
+  {% endif %}
+</div>
+
+<div class="card">
+  <details>
+    <summary>Advanced: body text and extra preamble (LaTeX)</summary>
+    <label>Body (everything between the abstract and the declarations)</label>
+    <textarea name="body" class="code" rows="24">{{ paper.body }}</textarea>
+    <label>Extra preamble (author macros and packages; lines starting with % are off)</label>
+    <textarea name="extra_preamble" class="code" rows="6">{{ paper.extra_preamble }}</textarea>
+  </details>
+</div>
+
+<div class="row">
+  <button class="btn" type="submit" name="action" value="build">Save and build</button>
+  <button class="btn secondary" type="submit" name="action" value="save" data-nobusy>Save only</button>
+  <div class="spacer"></div>
+</div>
+</form>
+<form method="post" action="{{ url_for('delete_job', jid=job.id) }}" style="margin-top:22px" onsubmit="return confirm('Delete this paper and all its files?')">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button class="btn small danger" type="submit">Delete this job</button>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function renumber() {
+  document.querySelectorAll('#authors tr').forEach(function (tr, i) {
+    var c = tr.querySelector('.corr'); if (c) c.value = i - 1;
+  });
+}
+function addAuthor() {
+  var tr = document.createElement('tr');
+  tr.innerHTML = '<td><input type="text" name="a_name"></td><td><input type="text" name="a_affs" placeholder="1,2"></td>' +
+    '<td><input type="text" name="a_email"></td><td><input type="text" name="a_orcid" placeholder="0000-0000-0000-0000"></td>' +
+    '<td style="text-align:center"><input type="checkbox" class="corr" name="a_corr"></td>' +
+    '<td class="row" style="flex-wrap:nowrap"><button type="button" class="btn small secondary" onclick="moveRow(this,-1)">↑</button><button type="button" class="btn small secondary" onclick="moveRow(this,1)">↓</button><button type="button" class="btn small danger" onclick="delRow(this)">✕</button></td>';
+  document.getElementById('authors').appendChild(tr); renumber();
+}
+function delRow(b) { b.closest('tr').remove(); renumber(); }
+function moveRow(b, d) {
+  var tr = b.closest('tr'), t = tr.parentNode;
+  if (d < 0 && tr.previousElementSibling && tr.previousElementSibling.querySelector('input')) t.insertBefore(tr, tr.previousElementSibling);
+  if (d > 0 && tr.nextElementSibling) t.insertBefore(tr.nextElementSibling, tr);
+  renumber();
+}
+function addAff() {
+  var li = document.createElement('li'); li.style.marginBottom = '6px';
+  li.innerHTML = '<div class="row" style="flex-wrap:nowrap"><input type="text" name="affiliation"><button type="button" class="btn small danger" onclick="this.closest(\'li\').remove()">✕</button></div>';
+  document.getElementById('affs').appendChild(li);
+}
+function addBM() {
+  var first = document.querySelector('#bm .bmrow');
+  var opts = {{ kinds|map('first')|list|tojson }}, titles = {{ kinds|map(attribute=1)|list|tojson }};
+  var sel = '<select name="bm_key" style="max-width:240px" onchange="this.nextElementSibling.value=this.options[this.selectedIndex].dataset.title||this.nextElementSibling.value">';
+  for (var i = 0; i < opts.length; i++) sel += '<option value="' + opts[i] + '" data-title="' + titles[i] + '">' + titles[i] + '</option>';
+  sel += '<option value="other">Other</option></select>';
+  var d = document.createElement('div'); d.className = 'bmrow'; d.style.marginBottom = '12px';
+  d.innerHTML = '<div class="row" style="flex-wrap:nowrap">' + sel + '<input type="text" name="bm_title" value="' + titles[0] + '"><button type="button" class="btn small danger" onclick="this.closest(\'.bmrow\').remove()">✕</button></div><textarea name="bm_content" rows="2" style="margin-top:6px"></textarea>';
+  document.getElementById('bm').appendChild(d);
+}
+renumber();
+</script>
+{% endblock %}

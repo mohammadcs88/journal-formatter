@@ -1,0 +1,49 @@
+((= Demo template: Mesopotamian-style one-column journal.
+    Placeholders: ((( value )))   logic: ((* ... *))   comments like this one.
+    See docs/ADDING_A_TEMPLATE.md for every available value. =))
+\documentclass{mapjournal}
+
+\journalname{((( journal.name )))}
+\journalshort{((( journal.short_name )))}
+\issn{((( journal.issn )))}
+\journalurl{((( journal.website )))}
+\volume{((( production.volume )))}
+\issue{((( production.issue )))}
+\pubyear{((( production.year )))}
+\doi{((( production.doi )))}
+\articletype{((( production.article_type )))}
+\received{((( production.received )))}
+\accepted{((( production.accepted )))}
+\published{((( production.published )))}
+\runningauthors{((( running_authors )))}
+\runningtitle{((( running_title )))}
+
+((( preamble_extras )))
+\begin{document}
+
+\maptitle{((( title )))}
+\mapauthors{%
+((* for a in authors *))
+((( a.name )))\textsuperscript{((( a.markers )))}((* if a.orcid *))\,\orcidlink{((( a.orcid )))}((* endif *))((* if not a.is_last *)), ((* endif *))
+((* endfor *))
+}
+\mapaffiliations{%
+((* for f in affiliations *))
+\noindent\textsuperscript{((( f.index )))}((( f.text )))\par
+((* endfor *))
+}
+\mapcorresponding{((* for c in corresponding_authors *))((( c.name ))) (\href{mailto:((( c.email_raw )))}{((( c.email )))})((* if not loop.last *)); ((* endif *))((* endfor *))}
+\mapabstract{((( abstract )))}
+\mapkeywords{((( keywords|join(', ') )))}
+\makemaptitle
+
+((( body )))
+
+((* for s in back_matter *))
+\section*{((( s.title )))}
+((( s.content )))
+
+((* endfor *))
+((( bibliography )))
+
+\end{document}

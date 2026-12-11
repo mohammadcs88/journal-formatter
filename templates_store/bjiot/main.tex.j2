@@ -1,0 +1,120 @@
+((= Mesopotamian Academic Press (MAP) journal template, built from the journal's template.tex.
+    Shared by all MAP journals: the journal name, logo, URL, ISSN and DOI code come from template.yaml;
+    volume, pages, DOI and dates come from the production fields on the review page.
+    Placeholder syntax is explained in docs/ADDING_A_TEMPLATE.md. =))
+\documentclass[twoside,8pt]{article}
+
+%% ---- journal & article values (used by morestyles.sty / extrastyles.sty) ----
+\def\journalTitle{((( journal.name )))}
+\def\jfVolume{((( production.volume )))}
+\def\jfFirstPage{((( production.first_page or '1' )))}
+\def\jfJournalURL{((( journal.website|urlsafe )))}
+\def\jfRunningAuthors{((* if journal.running_head == 'auto' *))((( running_authors )))((* else *))((( journal.running_head or 'The Authors' )))((* endif *))}
+\def\jfCorrEmail{((* for c in corresponding_authors *))((( c.email )))((* if not loop.last *)), ((* endif *))((* endfor *))}
+\def\jfDOILine{((* if production.doi *))DOI: \href{https://doi.org/((( production_raw.doi|urlsafe )))}{\ul{https://doi.org/((( production.doi )))}}((* endif *))((* if journal.issn *))((* if production.doi *)); ((* endif *))ISSN: ((( journal.issn )))((* endif *))}
+\def\jfURLLine{((* if journal.website *))\href{((( journal.website|urlsafe )))}{\ul{((( journal.website|e )))}}((* endif *))}
+
+%% fall back to plain underlining if the soul package is not installed on the server
+\IfFileExists{soul.sty}{}{\expandafter\def\csname ver@soul.sty\endcsname{2023/01/01}\def\jfnosoul{}}
+\ifdefined\jfnosoul\providecommand{\ul}[1]{\underline{#1}}\providecommand{\st}[1]{#1}\providecommand{\hl}[1]{#1}\fi
+
+\usepackage{morestyles}
+\usepackage{amsthm}
+\usepackage{mathrsfs}
+
+\usepackage{amsfonts,amssymb,amsbsy,latexsym,amsmath,tabulary,graphicx,xcolor,times}
+\usepackage{url,multirow,morefloats,floatflt,cancel}
+\IfFileExists{tfrupee.sty}{\usepackage{tfrupee}}{}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}
+\renewcommand{\thetable}{\Roman{table}}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\IfFileExists{dutchcal.sty}{\usepackage{dutchcal}}{}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage[utf8]{inputenc}
+\usepackage{mathtools}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{txfonts}
+\usepackage{wasysym}
+\usepackage{longtable}
+\usepackage{float}
+
+\renewcommand{\bibsection}{\subsection*{References}}
+
+((( preamble_extras )))
+\begin{document}
+\setcounter{page}{((( production.first_page or '1' )))}
+\renewcommand{\qedsymbol}{}
+
+\def\subtitle{((( production.article_type or 'Research Article' )))}
+\title{((( title )))}
+
+\author{((* for a in authors *))((( a.name )))\textsuperscript{((( a.markers )))((* if a.orcid *)),((* endif *))}((* if a.orcid *))\textsuperscript{\href{https://orcid.org/((( a.orcid|urlsafe )))}{\includegraphics[scale=.005]{orcid.png}}}((* endif *))((* if not a.is_last *)), ((* endif *))((* endfor *))
+~\\[.5pc]\normalfont\fontsize{10pt}{11pt}\selectfont ((* for f in affiliations *)){\textsuperscript{\normalfont\scriptsize ((( f.index )))}\it\ignorespaces ((( f.text )))}((* if not loop.last *))~\\((* endif *))((* endfor *))}
+
+\maketitle
+
+\noindent\begin{minipage}[t]{4cm}
+{\bf A R T I C L E I N F O}~\\[5pt]
+{\footnotesize Article History~\\[3pt]
+((* if production.received *))
+Received ((( production.received )))~\\
+((* endif *))
+((* if production.revised *))
+Revised ((( production.revised )))~\\
+((* endif *))
+((* if production.accepted *))
+Accepted ((( production.accepted )))~\\
+((* endif *))
+((* if production.published *))
+Published ((( production.published )))~\\
+((* endif *))
+
+Keywords~\\
+((* for k in keywords *))
+((( k )))~\\
+((* endfor *))
+}~\\
+
+\noindent\href{https://creativecommons.org/licenses/by/4.0/}{\includegraphics[scale=.6]{ey.png}}
+\end{minipage}\hspace*{1pc}{\vrule}\hspace*{1pc}
+\begin{minipage}[t]{12cm}
+\begin{abstract}
+((( abstract )))
+\end{abstract}
+\end{minipage}\vskip3pc
+
+\setlength{\parindent}{0pt}
+
+((( body )))
+
+((= back matter in the journal's order, then anything else the paper had =))
+((* set order = [('conflicts', 'Conflicts Of Interest'), ('funding', 'Funding'), ('acknowledgments', 'Acknowledgment')] *))
+((* for key, heading in order *))
+((* if back[key] *))
+\subsection*{((( heading )))}
+((( back[key] )))
+
+((* endif *))
+((* endfor *))
+((* for s in back_matter if s.key not in ['conflicts', 'funding', 'acknowledgments'] *))
+\subsection*{((( s.title )))}
+((( s.content )))
+
+((* endfor *))
+\vskip1pc
+((( bibliography )))
+
+\end{document}

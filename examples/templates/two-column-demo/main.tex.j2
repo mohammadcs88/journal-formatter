@@ -1,0 +1,59 @@
+((= Demo template: a generic two-column layout built on article + authblk. =))
+\documentclass[10pt,twocolumn,a4paper]{article}
+\usepackage[a4paper,margin=1.8cm,columnsep=0.6cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{authblk}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{fancyhdr}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage[colorlinks,allcolors=blue!50!black]{hyperref}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize ((( journal.name ))) ((* if production.volume *)), Vol.~((( production.volume )))((* endif *))((* if production.issue *)), No.~((( production.issue )))((* endif *)), ((( production.year )))}
+\fancyhead[R]{\footnotesize ((( running_authors )))}
+\fancyfoot[C]{\footnotesize\thepage}
+
+\renewcommand\Affilfont{\small\itshape}
+\title{\bfseries ((( title )))}
+((* for a in authors *))
+\author[((( a.aff_labels )))((* if a.corresponding *)),*((* endif *))]{((( a.name )))}
+((* endfor *))
+((* for f in affiliations *))
+\affil[((( f.index )))]{((( f.text )))}
+((* endfor *))
+\date{}
+
+((( preamble_extras )))
+\begin{document}
+\twocolumn[
+  \begin{@twocolumnfalse}
+    \maketitle
+    \thispagestyle{fancy}
+    \begin{abstract}
+    ((( abstract )))
+    \end{abstract}
+    \noindent\textbf{Keywords:} ((( keywords|join('; ') )))\par\smallskip
+    \noindent\textbf{*Corresponding author:} ((* for c in corresponding_authors *))((( c.email )))((* if not loop.last *)), ((* endif *))((* endfor *))
+    ((* if production.doi *))\hfill \textbf{DOI:} ((( production.doi )))((* endif *))
+    \vspace{1.5em}
+  \end{@twocolumnfalse}
+]
+
+((( body )))
+
+((* if back.acknowledgments *))
+\section*{Acknowledgments}
+((( back.acknowledgments )))
+((* endif *))
+((* for s in back_matter if s.key != 'acknowledgments' *))
+\section*{((( s.title )))}
+((( s.content )))
+((* endfor *))
+
+{\small
+((( bibliography )))
+}
+\end{document}

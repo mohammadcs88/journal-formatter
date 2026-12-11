@@ -1,0 +1,13 @@
+services:
+  formatter:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"          # put nginx/Caddy with HTTPS in front, e.g. formatter.mesopotamian.press
+    environment:
+      FORMATTER_USERS: "harish:CHANGE_ME,ritesh:CHANGE_ME,editor:CHANGE_ME"
+      SECRET_KEY: "CHANGE_ME_TO_A_LONG_RANDOM_STRING"
+      KEEP_JOBS_DAYS: "60"
+    volumes:
+      - ./data:/app/data                       # uploaded papers and outputs
+      - ./templates_store:/app/templates_store # journal templates (add more from the web page)

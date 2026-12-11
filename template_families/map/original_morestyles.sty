@@ -1,0 +1,83 @@
+\usepackage{indentfirst}
+\usepackage{xcolor}
+
+\hyphenpenalty=8000
+
+\usepackage[sort&compress,numbers]{natbib}
+
+
+\renewcommand{\bibnumfmt}[1]{[#1]}
+
+\def\journalHomepage{\fontsize{8}{9}\selectfont www.indjst.org}
+\let\@articleType\@empty 
+\def\articletype#1{\gdef\@articleType{\textbf{#1}}}
+
+\def\tpage{\begin{picture}(0,0)\put(-200,80){\par\hspace*{-4pc}\noindent\rule{.8\paperwidth}{0.7pt}}\end{picture}\begin{picture}(0,0)\put(-200,-20){\par\hspace*{-4pc}\noindent\rule{.8\paperwidth}{2.5pt}}\end{picture}%
+	~\\[-75pt]%
+	\minipage[b][\qwidth][b]{\linewidth}
+	        \minipage[b][\dimexpr\qwidth-\xwidth][b]{\twidth}%%
+      {\begin{picture}(0,0)\put(-3,16){
+      \thelogoleft}\end{picture}}%
+		\endminipage%
+		\hspace*{\awidth}%
+		\fboxsep0pt\fboxrule0pt%
+                \hskip15pt
+		\colorbox{newbgcol}{\minipage[b][\dimexpr\qwidth-\xwidth][t]{30pc}%
+			\centering\footnotesize
+			\par\vskip13pt
+			{\fontsize{11}{13}\selectfont{\spaceskip 2.5 pt plus 2 em\journalTitle}}\par\vskip0pt
+		       \fontsize{9}{10}\selectfont \fontsize{9}{10}\selectfont Vol.2022, {\bf pp.} {\color{blue}560-571}~\\
+		       \fontsize{9}{10}\selectfont DOI: \href{https://doi.org/10.58496/BJAI/2023/000}{\ul{https://doi.org/10.58496/BJAI/2023/000}}; ISSN: 
+xxxx-xxxx~\\
+		       \fontsize{9}{10}\selectfont \href{https://mesopotamian.press/journals/index.php/BJAI/index}{\ul{https://mesopotamian.press/journals/index.php/BJAI/index}}~\\[-20pt]
+		\endminipage}%
+		\hspace*{\awidth}%
+		\minipage[b][\qwidth][b]{\nwidth}
+		\endminipage
+                 \minipage[b][\dimexpr\qwidth-\xwidth][b]{\twidth}%%
+      {\begin{picture}(0,0)\put(39,16){
+      \thelogoright}\end{picture}}%
+		\endminipage%
+	\endminipage}
+
+
+\def\journalTitle{Babylonian Journal of Artificial Intelligence}
+
+\usepackage{extrastyles}
+
+\usepackage[T1]{fontenc}
+\usepackage{float}
+\usepackage{tcolorbox}
+
+\setcounter{secnumdepth}{5}
+\titleformat{\section}[block]{\boldmath\bfseries\NormalBaseline\filright\fontsize{11}{14}
+\selectfont}
+{\thesection.}
+{6pt}
+{\MakeTextUppercase{#1}}
+[]
+\titleformat{\subsection}[block]{\bfseries\NormalBaseline\filright\fontsize{10.5}{12}\selectfont}
+{\thesubsection}
+{6pt}
+{{#1}}
+[]
+\titleformat{\subsubsection}[block]{\itshape\NormalBaseline\filright\fontsize{10}{12}\selectfont}
+{\thesubsubsection.}
+{6pt}
+{#1}
+[]
+\titleformat{\paragraph}[runin]{\NormalBaseline\filright\fontsize{10}{10}\selectfont}
+{\theparagraph.}
+{6pt}
+{#1.\hspace*{.5em}}
+[]
+\titleformat{\subparagraph}[runin]{\NormalBaseline\filright\itshape\fontsize{10}{12}\selectfont}
+{\thesubparagraph.}
+{6pt}
+{#1.\hspace*{.5em}}
+[]
+\titlespacing*{\section}{0pt}{1\baselineskip plus 0.2pt minus 0.2pt}{.5\baselineskip plus 0.2pt minus 0.2pt}  
+\titlespacing*{\subsection}{0pt}{1\baselineskip plus 0.2pt minus 0.25pt}{.5\baselineskip plus 0.2pt minus 0.2pt}  
+\titlespacing*{\subsubsection}{0pt}{1\baselineskip plus 0.2pt minus 0.2pt}{0pt}  
+\titlespacing*{\paragraph}{0pt}{.75\baselineskip plus 0.2pt minus 0.2pt}{0\baselineskip plus 0.2pt minus 0.2pt}  
+\titlespacing{\subparagraph}{0pt}{.5\baselineskip}{.5\baselineskip}

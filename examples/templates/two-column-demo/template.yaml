@@ -1,0 +1,18 @@
+name: "Demo - generic two-column journal"
+engine: pdflatex
+bibliography_style: unsrtnat
+citations: numeric
+two_column: true
+
+journal:
+  name: "Babylonian Journal of Mechanical Engineering"
+  short_name: "BJME"
+  issn: ""
+  website: ""
+
+fields:
+  article_type: "Research Article"
+  volume: ""
+  issue: ""
+  year: "2026"
+  doi: ""

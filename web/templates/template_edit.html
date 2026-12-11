@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div><h1>{{ t.name }}</h1><p class="sub">Template id <b>{{ t.id }}</b> · {{ t.engine }}</p></div>
+  <div class="spacer"></div>
+  <form method="post" action="{{ url_for('template_test', tid=t.id) }}" data-busy="Formatting the test paper…" class="row">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn" name="kind" value="docx">Test with sample Word paper</button>
+    <button class="btn secondary" name="kind" value="latex">Test with sample LaTeX paper</button>
+  </form>
+</div>
+
+<form method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<div class="grid2">
+  <div class="card">
+    <h2>Settings (template.yaml)</h2>
+    <p class="small muted">Journal name, ISSN, website, engine, bibliography style and the production fields shown on the review page.</p>
+    <textarea name="yaml" class="code" rows="30">{{ yaml_text }}</textarea>
+  </div>
+  <div class="card">
+    <h2>Layout (main.tex.j2)</h2>
+    <p class="small muted">The journal's main .tex with placeholders: <code>((( title )))</code>, <code>((* for a in authors *))…((* endfor *))</code>. See docs/ADDING_A_TEMPLATE.md.</p>
+    <textarea name="j2" class="code" rows="30" spellcheck="false">{{ j2_text }}</textarea>
+  </div>
+</div>
+<p><button class="btn" type="submit">Save template</button></p>
+</form>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Files</h2>
+    <table>{% for f in files %}<tr><td>{{ f.name }}</td><td class="small muted">{{ (f.size / 1024)|round(1) }} KB</td></tr>{% endfor %}</table>
+    <form method="post" action="{{ url_for('template_file', tid=t.id) }}" enctype="multipart/form-data" class="row" style="margin-top:12px">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <input type="file" name="file" required style="max-width:60%"><button class="btn small secondary" type="submit">Add / replace file</button>
+    </form>
+    <p class="small muted">For example, upload a new l2.png to change the journal logo.</p>
+  </div>
+  <div class="card">
+    <h2>More</h2>
+    <p class="row">
+      <a class="btn small secondary" href="{{ url_for('template_download', tid=t.id) }}">Download template ZIP</a>
+      {% if t.preview_pdf %}<a class="btn small secondary" href="{{ url_for('template_preview', tid=t.id) }}" target="_blank">Journal's original sample PDF</a>{% endif %}
+    </p>
+    <form method="post" action="{{ url_for('template_delete', tid=t.id) }}" onsubmit="return confirm('Remove this template?')">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn small danger" type="submit">Remove template</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Format a paper</h1>
+<p class="sub">Upload the author's manuscript, check what was read, then build the PDF, LaTeX source and Word file in the journal's template.</p>
+
+<div class="card">
+  <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data" data-busy="Reading the manuscript…">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="grid2">
+      <div>
+        <label>Journal template</label>
+        <select name="template" required>
+          {% for t in templates %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+        </select>
+        {% if not templates %}<p class="small muted">No templates yet. <a href="{{ url_for('templates_page') }}">Add one</a>.</p>{% endif %}
+      </div>
+      <div>
+        <label>Manuscript ({{ allowed }})</label>
+        <input type="file" name="manuscript" accept=".docx,.tex,.zip" required>
+        <p class="small muted" style="margin:6px 0 0">Word: the .docx file. LaTeX: the .tex file, or a .zip with the .tex, figures and .bib.</p>
+      </div>
+    </div>
+    <p style="margin-bottom:0"><button class="btn" type="submit">Upload and read</button></p>
+  </form>
+</div>
+
+{% for e in template_errors %}<div class="flash error">{{ e }}</div>{% endfor %}
+
+<div class="card">
+  <h2>Recent papers</h2>
+  {% if jobs %}
+  <table>
+    <tr><th>Uploaded</th><th>Title</th><th>Journal</th><th>By</th><th>Status</th><th></th></tr>
+    {% for j in jobs %}
+    <tr>
+      <td class="small">{{ j.created }}</td>
+      <td>{{ j.title or j.source }}<div class="small muted">{{ j.source }}</div></td>
+      <td>{{ j.template }}</td>
+      <td class="small">{{ j.user }}</td>
+      <td><span class="pill {{ j.status|replace(' ', '-') }}">{{ j.status }}</span></td>
+      <td class="row">
+        {% if j.status in ('done', 'done with errors', 'failed') %}<a class="btn small secondary" href="{{ url_for('result', jid=j.id) }}">Result</a>{% endif %}
+        {% if j.status != 'read error' %}<a class="btn small secondary" href="{{ url_for('review', jid=j.id) }}">Edit</a>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="muted">Nothing yet.</p>{% endif %}
+</div>
+{% endblock %}

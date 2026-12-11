@@ -1,0 +1,27 @@
+# Settings for this journal template.
+name: "Demo - Mesopotamian-style journal (one column)"
+engine: pdflatex            # pdflatex | xelatex (Arabic, other scripts) | lualatex
+bibliography_style: unsrtnat   # BibTeX style used when a LaTeX paper comes with a .bib file
+citations: numeric
+references_title: References
+
+# Fixed journal information, available in main.tex.j2 as ((( journal.<key> )))
+journal:
+  name: "Mesopotamian Journal of Computer Science"
+  short_name: "MJCS"
+  issn: "2958-6631"
+  website: "https://mesopotamian.press"
+  publisher: "Mesopotamian Academic Press"
+  doi_prefix: "10.58496"
+
+# Per-paper production fields shown on the review form, with defaults.
+# Available in main.tex.j2 as ((( production.<key> ))).
+fields:
+  article_type: "Research Article"
+  volume: "2026"
+  issue: ""
+  year: "2026"
+  doi: ""
+  received: ""
+  accepted: ""
+  published: ""

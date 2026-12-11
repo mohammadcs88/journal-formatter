@@ -1,0 +1,36 @@
+# Babylonian Journal of Artificial Intelligence -- Mesopotamian Academic Press layout (created automatically from the journal's LaTeX ZIP).
+name: "BJAI - Babylonian Journal of Artificial Intelligence"
+family: map
+engine: pdflatex
+bibliography_style: IEEEtran      # IEEE style, used when a LaTeX paper comes with a .bib file
+citations: numeric
+references_title: References
+# back-matter statements this journal expects; missing ones are flagged on the review page
+expected_back_matter: [conflicts, funding, acknowledgments]
+
+journal:
+  name: "Babylonian Journal of Artificial Intelligence"
+  short_name: "BJAI"
+  issn: ""                  # fill in when known; printed in the title-page banner
+  website: "https://mesopotamian.press/journals/index.php/BJAI/index"
+  publisher: "Mesopotamian Academic Press"
+  doi_prefix: "10.58496"
+  doi_code: "BJAI"        # DOI pattern: 10.58496/BJAI/<year>/<number>
+  running_head: "The Authors"     # text before the journal name in the page header; "auto" = "Hassan et al."
+
+# Production fields on the review page (defaults). Volume = year, as in the journal's header.
+fields:
+  article_type: "Research Article"
+  volume: "2026"
+  year: "2026"
+  first_page: "1"
+  doi: ""
+  received: ""
+  revised: ""
+  accepted: ""
+  published: ""
+
+field_hints:
+  doi: "10.58496/BJAI/2026/001"
+  first_page: "first page number in the issue"
+  received: "e.g. 17 Jun 2026"

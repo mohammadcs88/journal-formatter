@@ -1,0 +1,36 @@
+# {name} -- Mesopotamian Academic Press layout (created automatically from the journal's LaTeX ZIP).
+name: "{short_name} - {name}"
+family: map
+engine: pdflatex
+bibliography_style: IEEEtran      # IEEE style, used when a LaTeX paper comes with a .bib file
+citations: numeric
+references_title: References
+# back-matter statements this journal expects; missing ones are flagged on the review page
+expected_back_matter: [conflicts, funding, acknowledgments]
+
+journal:
+  name: "{name}"
+  short_name: "{short_name}"
+  issn: "{issn}"                  # fill in when known; printed in the title-page banner
+  website: "{website}"
+  publisher: "Mesopotamian Academic Press"
+  doi_prefix: "{doi_prefix}"
+  doi_code: "{short_name}"        # DOI pattern: {doi_prefix}/{short_name}/<year>/<number>
+  running_head: "The Authors"     # text before the journal name in the page header; "auto" = "Hassan et al."
+
+# Production fields on the review page (defaults). Volume = year, as in the journal's header.
+fields:
+  article_type: "Research Article"
+  volume: "{year}"
+  year: "{year}"
+  first_page: "1"
+  doi: ""
+  received: ""
+  revised: ""
+  accepted: ""
+  published: ""
+
+field_hints:
+  doi: "{doi_prefix}/{short_name}/{year}/001"
+  first_page: "first page number in the issue"
+  received: "e.g. 17 Jun 2026"
